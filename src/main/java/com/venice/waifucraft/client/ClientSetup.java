@@ -17,6 +17,7 @@ public class ClientSetup {
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(PenisModel.LAYER, PenisModel::create);
+        event.registerLayerDefinition(WaifuModel.LAYER, WaifuModel::createBodyLayer);
     }
 
     @SubscribeEvent
