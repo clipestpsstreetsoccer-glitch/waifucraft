@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json, os
+import json, os, sys
 from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources")
@@ -32,6 +32,19 @@ CHARS = [
     dict(id="nova", name="Nova", skin="#f2c6bc", hair="#b026d6", hair2="#c95cf0",
          main="#1a1020", acc="#b026d6", sec="#2a0b33", eye="#7fb4e8", egg=("#2a0b33", "#b026d6"), hat=False),
 ]
+
+# bones que as animacoes referenciam e que precisam existir em todo geo
+ANIM_BONES = {
+    "hips", "waist", "chest", "head", "legL", "legR", "calfL", "calfR",
+    "armL", "armR", "forearmL", "forearmR", "breastL", "breastR",
+    "hair_back", "hair_sideL", "hair_sideR",
+}
+
+# bones que o WaifuRenderer esconde/mostra por estado
+STATE_BONES = {"outfit_skirt", "outfit_top", "outfit_sockL", "outfit_sockR",
+               "outfit_armL", "outfit_armR", "bikini_top", "bikini_bottom", "nude_pussy"}
+
+REQUIRED = []  # preenchido durante a geracao
 
 
 def C(o, s, uv):
@@ -279,15 +292,74 @@ def write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    REQUIRED.append(path)
 
 
 def write_png(path, img):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    img.save(path)
+    img.save(path, optimize=True)
+    REQUIRED.append(path)
+
+
+def geo_bone_names(geo):
+    nomes = set()
+
+    def anda(bones):
+        for b in bones:
+            nomes.add(b["name"])
+            anda(b.get("children", []))
+
+    for g in geo["minecraft:geometry"]:
+        anda(g["bones"])
+    return nomes
+
+
+def validar():
+    erros = []
+
+    for path in REQUIRED:
+        if not os.path.isfile(path):
+            erros.append(f"nao gerado: {path}")
+            continue
+        if os.path.getsize(path) == 0:
+            erros.append(f"arquivo vazio: {path}")
+            continue
+        if path.endswith(".json"):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    json.load(f)
+            except json.JSONDecodeError as e:
+                erros.append(f"json invalido em {path}: {e}")
+
+    for c in CHARS:
+        geo_path = os.path.join(ASSETS, "geo", "entity", c["id"] + ".geo.json")
+        tex_path = os.path.join(ASSETS, "textures", "entity", c["id"] + ".png")
+
+        if os.path.isfile(geo_path):
+            with open(geo_path, encoding="utf-8") as f:
+                bones = geo_bone_names(json.load(f))
+            faltando = (ANIM_BONES | STATE_BONES) - bones
+            if faltando:
+                erros.append(f"{c['id']}: bones ausentes {sorted(faltando)}")
+
+        if os.path.isfile(tex_path):
+            with Image.open(tex_path) as img:
+                if img.size != (W, H):
+                    erros.append(f"{c['id']}: textura {img.size}, esperado {(W, H)}")
+                if img.convert("RGBA").getbbox() is None:
+                    erros.append(f"{c['id']}: textura totalmente transparente")
+
+    for path in REQUIRED:
+        if not path.startswith(ASSETS):
+            erros.append(f"asset fora de {ASSETS}: {path}")
+
+    return erros
 
 
 def main():
     os.makedirs(ASSETS, exist_ok=True)
+    REQUIRED.clear()
 
     write_json(os.path.join(ASSETS, "animations", "entity", "waifu.animation.json"), ANIMS)
 
@@ -324,7 +396,14 @@ def main():
     write_json(os.path.join(ASSETS, "lang", "en_us.json"), en)
     write_json(os.path.join(ASSETS, "lang", "pt_br.json"), pt)
 
-    print("assets gerados em", ASSETS)
+    erros = validar()
+    if erros:
+        print(f"\n{len(erros)} problema(s):")
+        for e in erros:
+            print("  -", e)
+        sys.exit(1)
+
+    print(f"assets gerados e validados: {len(REQUIRED)} arquivos em {ASSETS}")
 
 
 if __name__ == "__main__":
