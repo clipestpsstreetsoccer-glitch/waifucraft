@@ -236,19 +236,20 @@ def make_texture(c):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    d.rectangle([0, 0, W, 16], fill=c["main"])
-    d.rectangle([0, 16, W, 32], fill=c["acc"])
-    d.rectangle([0, 32, W, 48], fill=c["sec"])
+    d.rectangle([0, 0, W, 32], fill=c["main"])
+    d.rectangle([0, 32, W, 64], fill=c["acc"])
+    d.rectangle([0, 64, W, 96], fill=c["sec"])
 
     for x in range(0, 40, 4):
-        d.line([(x, 48), (x, 80)], fill=shade(c["hair"], 1.25))
+        d.line([(x, 96), (x, 128)], fill=shade(c["hair"], 1.25))
 
-    d.rectangle([0, 80, W, H], fill=c["skin"])
+    d.rectangle([0, 128, W, H], fill=c["skin"])
 
-    for y in range(32, 48, 4):
+    for y in range(64, 96, 4):
         d.line([(0, y), (W, y)], fill=shade(c["sec"], 1.2))
 
-    fx, fy = 40, 96
+    # rosto na face frontal do cubo da cabeca (uv 0,128 -> frente em 8,136)
+    fx, fy = 8, 136
     d.rectangle([fx, fy, fx + 7, fy + 7], fill=c["skin"])
     eye = c["eye"]
     for ex in (fx + 1, fx + 5):
@@ -262,7 +263,7 @@ def make_texture(c):
     d.point((fx + 1, fy + 5), fill=shade(c["skin"], 0.93))
     d.point((fx + 6, fy + 5), fill=shade(c["skin"], 0.93))
 
-    px, py = 30, 130
+    px, py = 20, 160
     d.rectangle([px + 1, py + 1, px + 4, py + 2], fill=shade(c["skin"], 0.88))
     d.line([(px + 2, py + 1), (px + 2, py + 2)], fill="#8d5a55")
 
