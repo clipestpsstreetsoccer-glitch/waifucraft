@@ -4,20 +4,28 @@ import com.venice.waifucraft.WaifuState;
 import com.venice.waifucraft.WaifuVariant;
 import com.venice.waifucraft.network.ModNetwork;
 import com.venice.waifucraft.network.S2COpenDialogue;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -54,12 +62,28 @@ public class WaifuEntity extends PathfinderMob implements GeoEntity {
                 .add(Attributes.FOLLOW_RANGE, 24.0D);
     }
 
+    public static boolean checkWaifuSpawnRules(EntityType<WaifuEntity> type, ServerLevelAccessor level,
+                                               MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return level.getBlockState(pos.below()).isSolidRender(level, pos.below())
+                && level.getRawBrightness(pos, 0) > 8;
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new WaterAvoidingRandomStrollGoal(this, 0.7D));
+        this.goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
+    }
+
     public WaifuVariant getVariant() {
         return this.variant;
     }
 
     public WaifuState getState() {
-        return WaifuState.values()[this.entityData.get(DATA_STATE)];
+        WaifuState[] all = WaifuState.values();
+        int o = this.entityData.get(DATA_STATE);
+        return all[Math.max(0, Math.min(all.length - 1, o))];
     }
 
     public void setState(WaifuState state) {
@@ -94,7 +118,9 @@ public class WaifuEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.setState(WaifuState.values()[tag.getInt("WaifuState")]);
+        WaifuState[] all = WaifuState.values();
+        int o = tag.getInt("WaifuState");
+        this.setState(all[Math.max(0, Math.min(all.length - 1, o))]);
     }
 
     @Override
@@ -121,22 +147,27 @@ public class WaifuEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void aiStep() {
         if (this.isTalking()) {
+            this.getNavigation().stop();
             this.xxa = 0.0F;
             this.yya = 0.0F;
             this.zza = 0.0F;
+        }
+
+        super.aiStep();
+
+        if (this.isTalking()) {
             this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
-            this.getNavigation().stop();
             if (this.talkingTo != null && this.level().getPlayerByUUID(this.talkingTo) instanceof Player p) {
-                this.getLookControl().setLookAt(p, 30.0F, 30.0F);
                 double dx = p.getX() - this.getX();
                 double dz = p.getZ() - this.getZ();
                 float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
                 this.setYRot(yaw);
-                this.yHeadRot = yaw;
+                this.setYHeadRot(yaw);
                 this.yBodyRot = yaw;
+                this.yBodyRotO = yaw;
+                this.yHeadRotO = yaw;
             }
         }
-        super.aiStep();
     }
 
     @Override
