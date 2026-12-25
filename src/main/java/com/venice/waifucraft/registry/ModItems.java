@@ -28,5 +28,5 @@ public class ModItems {
     public static final RegistryObject<Item> PENIS_PLUS = ITEMS.register("penis_plus",
             () -> new PenisPotionItem(1));
     public static final RegistryObject<Item> PENIS_PLUS_PLUS = ITEMS.register("penis_plus_plus",
-            () -> new PenisPotionItem(1));
+            () -> new PenisPotionItem(2));
 }
