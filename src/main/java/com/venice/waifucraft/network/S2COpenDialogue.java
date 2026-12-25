@@ -3,6 +3,8 @@ package com.venice.waifucraft.network;
 import com.venice.waifucraft.client.WaifuDialogueScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -24,7 +26,8 @@ public class S2COpenDialogue {
 
     public void handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context ctx = supplier.get();
-        ctx.enqueueWork(() -> Minecraft.getInstance().setScreen(new WaifuDialogueScreen(this.entityId)));
+        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> Minecraft.getInstance().setScreen(new WaifuDialogueScreen(this.entityId))));
         ctx.setPacketHandled(true);
     }
 }
