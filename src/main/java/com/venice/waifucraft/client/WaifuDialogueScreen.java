@@ -57,7 +57,7 @@ public class WaifuDialogueScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+        this.renderBackground(graphics);
 
         int x = this.width - PANEL_WIDTH;
         graphics.fill(x, 0, this.width, this.height, 0xB0101010);
