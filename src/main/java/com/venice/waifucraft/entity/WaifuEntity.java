@@ -20,9 +20,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
@@ -54,17 +54,29 @@ public class WaifuEntity extends PathfinderMob implements GeoEntity {
                 .add(Attributes.FOLLOW_RANGE, 24.0D);
     }
 
-    public WaifuVariant getVariant() { return variant; }
+    public WaifuVariant getVariant() {
+        return this.variant;
+    }
 
-    public WaifuState getState() { return WaifuState.values()[this.entityData.get(DATA_STATE)]; }
+    public WaifuState getState() {
+        return WaifuState.values()[this.entityData.get(DATA_STATE)];
+    }
 
-    public void setState(WaifuState state) { this.entityData.set(DATA_STATE, state.ordinal()); }
+    public void setState(WaifuState state) {
+        this.entityData.set(DATA_STATE, state.ordinal());
+    }
 
-    public boolean isTalking() { return this.entityData.get(DATA_TALKING); }
+    public boolean isTalking() {
+        return this.entityData.get(DATA_TALKING);
+    }
 
-    public void setTalking(boolean value) { this.entityData.set(DATA_TALKING, value); }
+    public void setTalking(boolean value) {
+        this.entityData.set(DATA_TALKING, value);
+    }
 
-    public void setTalkingTo(Player player) { this.talkingTo = player == null ? null : player.getUUID(); }
+    public void setTalkingTo(Player player) {
+        this.talkingTo = player == null ? null : player.getUUID();
+    }
 
     @Override
     protected void defineSynchedData() {
@@ -128,12 +140,11 @@ public class WaifuEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public void registerControllers(AnimationController<WaifuEntity>... ignored) { }
-
-    @Override
-    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "movement", 4, state -> {
-            if (this.isTalking()) return state.setAndContinue(IDLE);
+            if (this.isTalking()) {
+                return state.setAndContinue(IDLE);
+            }
             return state.isMoving() ? state.setAndContinue(WALK) : state.setAndContinue(IDLE);
         }));
     }
