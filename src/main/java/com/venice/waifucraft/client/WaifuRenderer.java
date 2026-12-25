@@ -1,12 +1,10 @@
 package com.venice.waifucraft.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.venice.waifucraft.WaifuCraft;
 import com.venice.waifucraft.WaifuState;
 import com.venice.waifucraft.entity.WaifuEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -16,11 +14,6 @@ public class WaifuRenderer extends GeoEntityRenderer<WaifuEntity> {
     public WaifuRenderer(EntityRendererProvider.Context context) {
         super(context, new WaifuModel());
         this.shadowRadius = 0.55F;
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(WaifuEntity entity) {
-        return new ResourceLocation(WaifuCraft.MODID, "textures/entity/" + entity.getVariant().getId() + ".png");
     }
 
     @Override
