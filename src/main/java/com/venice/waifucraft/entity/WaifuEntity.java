@@ -157,15 +157,18 @@ public class WaifuEntity extends PathfinderMob implements GeoEntity {
 
         if (this.isTalking()) {
             this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
-            if (this.talkingTo != null && this.level().getPlayerByUUID(this.talkingTo) instanceof Player p) {
-                double dx = p.getX() - this.getX();
-                double dz = p.getZ() - this.getZ();
-                float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
-                this.setYRot(yaw);
-                this.setYHeadRot(yaw);
-                this.yBodyRot = yaw;
-                this.yBodyRotO = yaw;
-                this.yHeadRotO = yaw;
+            if (this.talkingTo != null) {
+                Player p = this.level().getPlayerByUUID(this.talkingTo);
+                if (p != null) {
+                    double dx = p.getX() - this.getX();
+                    double dz = p.getZ() - this.getZ();
+                    float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
+                    this.setYRot(yaw);
+                    this.setYHeadRot(yaw);
+                    this.yBodyRot = yaw;
+                    this.yBodyRotO = yaw;
+                    this.yHeadRotO = yaw;
+                }
             }
         }
     }
