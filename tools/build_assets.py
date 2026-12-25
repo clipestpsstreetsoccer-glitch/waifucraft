@@ -128,9 +128,9 @@ def build_geo(c):
 
     chest = B("chest", [0, 21, 0], [
         C([-5.5, 21, -4], [11, 4, 8], SKIN_UV),
-        C([-4.5, 20.5, 4], [4, 3.5, 3], SKIN_UV),
-        C([0.5, 20.5, 4], [4, 3.5, 3], SKIN_UV),
     ], [
+        B("breastL", [-2.5, 22, 3], [C([-4.5, 20.5, 4], [4, 3.5, 3], SKIN_UV)]),
+        B("breastR", [2.5, 22, 3], [C([0.5, 20.5, 4], [4, 3.5, 3], SKIN_UV)]),
         B("bikini_top", [0, 22, 0], [C([-5.6, 20.6, 4.1], [11.2, 3.4, 1], ACC_UV)]),
         B("outfit_top", [0, 22, 0], [
             C([-6, 20.4, -4.6], [12, 4.4, 9.6], MAIN_UV),
@@ -308,10 +308,10 @@ def main():
     en, pt = {}, {}
     en["itemGroup.waifucraft.main"] = "WaifuCraft"
     pt["itemGroup.waifucraft.main"] = "WaifuCraft"
-    en["item.waifucraft.penis_plus"] = "Penis +"
-    en["item.waifucraft.penis_plus_plus"] = "Penis ++"
-    pt["item.waifucraft.penis_plus"] = "Penis +"
-    pt["item.waifucraft.penis_plus_plus"] = "Penis ++"
+    en["item.waifucraft.penis_plus"] = "Growth Potion"
+    en["item.waifucraft.penis_plus_plus"] = "Growth Potion ++"
+    pt["item.waifucraft.penis_plus"] = "Poção de Crescimento"
+    pt["item.waifucraft.penis_plus_plus"] = "Poção de Crescimento ++"
 
     for c in CHARS:
         key = "entity.waifucraft." + c["id"]
