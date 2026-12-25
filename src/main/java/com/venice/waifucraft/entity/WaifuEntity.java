@@ -24,28 +24,20 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-public class WaifuEntity extends PathfinderMob implements GeoEntity {
+public class WaifuEntity extends PathfinderMob {
 
     private static final EntityDataAccessor<Integer> DATA_STATE =
             SynchedEntityData.defineId(WaifuEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_TALKING =
             SynchedEntityData.defineId(WaifuEntity.class, EntityDataSerializers.BOOLEAN);
 
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
-    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
-
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final WaifuVariant variant;
     private UUID talkingTo;
 
@@ -64,8 +56,24 @@ public class WaifuEntity extends PathfinderMob implements GeoEntity {
 
     public static boolean checkWaifuSpawnRules(EntityType<WaifuEntity> type, ServerLevelAccessor level,
                                                MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        return level.getBlockState(pos.below()).isSolidRender(level, pos.below())
-                && level.getRawBrightness(pos, 0) > 8;
+        return podeFicar(level, pos);
+    }
+
+    public static boolean podeFicar(LevelReader level, BlockPos pos) {
+        BlockPos abaixo = pos.below();
+        if (!level.getBlockState(abaixo).isSolidRender(level, abaixo)) {
+            return false;
+        }
+        if (!level.getBlockState(abaixo).getFluidState().isEmpty()) {
+            return false;
+        }
+        if (!level.getBlockState(pos).getFluidState().isEmpty()) {
+            return false;
+        }
+        if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+            return false;
+        }
+        return level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
     }
 
     @Override
@@ -171,20 +179,5 @@ public class WaifuEntity extends PathfinderMob implements GeoEntity {
                 }
             }
         }
-    }
-
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "movement", 4, state -> {
-            if (this.isTalking()) {
-                return state.setAndContinue(IDLE);
-            }
-            return state.isMoving() ? state.setAndContinue(WALK) : state.setAndContinue(IDLE);
-        }));
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.cache;
     }
 }
