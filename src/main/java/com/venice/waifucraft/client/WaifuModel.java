@@ -23,6 +23,7 @@ public class WaifuModel extends EntityModel<WaifuEntity> {
 
     private static final float GRAU = (float) (Math.PI / 180.0);
 
+    private final ModelPart raiz;
     private final ModelPart quadril;
     private final ModelPart cintura;
     private final ModelPart peito;
@@ -41,7 +42,7 @@ public class WaifuModel extends EntityModel<WaifuEntity> {
     private final ModelPart nude;
 
     public WaifuModel(ModelPart root) {
-        this.root = root;
+        this.raiz = root;
         ModelPart corpo = root.getChild("corpo");
 
         this.quadril = corpo.getChild("quadril");
@@ -217,7 +218,7 @@ public class WaifuModel extends EntityModel<WaifuEntity> {
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay,
                                float r, float g, float b, float a) {
-        this.root.render(poseStack, buffer, packedLight, packedOverlay, r, g, b, a);
+        this.raiz.render(poseStack, buffer, packedLight, packedOverlay, r, g, b, a);
     }
 
     @Override
