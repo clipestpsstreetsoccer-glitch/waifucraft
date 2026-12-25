@@ -21,11 +21,11 @@ public class ModEntities {
 
     static {
         for (WaifuVariant v : WaifuVariant.values()) {
-            WAIFUS.put(v, ENTITIES.register(v.getId(), () ->
-                    EntityType.Builder.of((type, level) -> new WaifuEntity(type, level, v), MobCategory.CREATURE)
-                            .sized(0.7F, 2.0F)
-                            .clientTrackingRange(12)
-                            .build(v.getId())));
+            WAIFUS.put(v, ENTITIES.register(v.getId(), () -> {
+                EntityType.Builder<WaifuEntity> builder = EntityType.Builder.of(
+                        (type, level) -> new WaifuEntity(type, level, v), MobCategory.CREATURE);
+                return builder.sized(0.7F, 2.0F).clientTrackingRange(12).build(v.getId());
+            }));
         }
     }
 
