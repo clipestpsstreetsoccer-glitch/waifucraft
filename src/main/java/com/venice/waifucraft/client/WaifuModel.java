@@ -30,6 +30,8 @@ public class WaifuModel extends EntityModel<WaifuEntity> {
     private final ModelPart cabeca;
     private final ModelPart bracoL;
     private final ModelPart bracoR;
+    private final ModelPart antebracoL;
+    private final ModelPart antebracoR;
     private final ModelPart pernaL;
     private final ModelPart pernaR;
     private final ModelPart canelaL;
@@ -51,6 +53,8 @@ public class WaifuModel extends EntityModel<WaifuEntity> {
         this.cabeca = corpo.getChild("pescoco").getChild("cabeca");
         this.bracoL = this.peito.getChild("bracoL");
         this.bracoR = this.peito.getChild("bracoR");
+        this.antebracoL = this.bracoL.getChild("antebracoL");
+        this.antebracoR = this.bracoR.getChild("antebracoR");
         this.pernaL = this.quadril.getChild("pernaL");
         this.pernaR = this.quadril.getChild("pernaR");
         this.canelaL = this.pernaL.getChild("canelaL");
@@ -63,8 +67,8 @@ public class WaifuModel extends EntityModel<WaifuEntity> {
                 this.peito.getChild("blusa"),
                 this.canelaL.getChild("meiaL"),
                 this.canelaR.getChild("meiaR"),
-                this.bracoL.getChild("manga"),
-                this.bracoR.getChild("manga")
+                this.antebracoL.getChild("manga"),
+                this.antebracoR.getChild("manga")
         };
         this.biquini = new ModelPart[]{
                 this.peito.getChild("top"),
@@ -237,6 +241,8 @@ public class WaifuModel extends EntityModel<WaifuEntity> {
         this.canelaR.xRot = Math.max(0.0F, -passo2) * 0.5F;
         this.bracoL.xRot = -passo * 0.6F;
         this.bracoR.xRot = -passo2 * 0.6F;
+        this.antebracoL.xRot = -Math.max(0.0F, passo) * 0.4F;
+        this.antebracoR.xRot = -Math.max(0.0F, passo2) * 0.4F;
         this.bracoL.zRot = -3.0F * GRAU;
         this.bracoR.zRot = 3.0F * GRAU;
 
