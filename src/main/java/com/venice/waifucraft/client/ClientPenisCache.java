@@ -14,6 +14,10 @@ public class ClientPenisCache {
         return SIZES.getOrDefault(entityId, 0);
     }
 
+    public static void remove(int entityId) {
+        SIZES.remove(entityId);
+    }
+
     public static void clear() {
         SIZES.clear();
     }
