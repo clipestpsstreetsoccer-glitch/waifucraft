@@ -6,11 +6,11 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources")
 ASSETS = os.path.join(ROOT, "assets", "waifucraft")
 W, H = 64, 192
 
-SKIN_UV = [0, 110]
 MAIN_UV = [0, 0]
-ACC_UV = [0, 16]
-SEC_UV = [0, 32]
-HAIR_UV = [0, 48]
+ACC_UV = [0, 32]
+SEC_UV = [0, 64]
+HAIR_UV = [0, 96]
+SKIN_UV = [0, 128]
 
 CHARS = [
     dict(id="morgana", name="Morgana", skin="#f3c9bf", hair="#171019", hair2="#2a1e33",
